@@ -81,10 +81,6 @@
         <el-icon><HomeFilled /></el-icon>
         <span>店铺</span>
       </div>
-      <div class="nav-item" @click="$router.push('/zone')">
-        <el-icon><Star /></el-icon>
-        <span>专区</span>
-      </div>
       <div class="nav-item active" @click="$router.push('/hunter')">
         <el-icon><User /></el-icon>
         <span>挑人</span>

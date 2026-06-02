@@ -1,4 +1,4 @@
-const Config = require('../models/Config');
+const store = require('../data/store');
 
 const authMiddleware = async (req, res, next) => {
   try {
@@ -12,8 +12,7 @@ const authMiddleware = async (req, res, next) => {
       });
     }
     
-    const config = await Config.findOne({ key: 'admin_password' });
-    const correctPassword = config ? config.value : 'admin123';
+    const correctPassword = store.getConfig('admin_password', 'admin123');
     
     if (adminPassword !== correctPassword) {
       return res.status(401).json({

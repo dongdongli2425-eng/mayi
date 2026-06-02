@@ -5,14 +5,22 @@
       <p>专业陪玩，快乐游戏</p>
     </div>
     
-    <div class="category-filter">
-      <el-radio-group v-model="selectedCategory" @change="fetchProducts">
-        <el-radio-button label="">全部</el-radio-button>
-        <el-radio-button label="热门">热门</el-radio-button>
-        <el-radio-button label="新游">新游</el-radio-button>
-        <el-radio-button label="端游">端游</el-radio-button>
-        <el-radio-button label="手游">手游</el-radio-button>
-      </el-radio-group>
+    <el-carousel v-if="banners.length > 0" class="banner-carousel" :interval="3000" height="150px">
+      <el-carousel-item v-for="banner in banners" :key="banner._id">
+        <img :src="banner.image" :alt="banner.title" class="banner-img">
+      </el-carousel-item>
+    </el-carousel>
+    
+    <div class="category-tabs">
+      <div 
+        v-for="cat in categories" 
+        :key="cat.value"
+        class="tab-item"
+        :class="{ active: selectedCategory === cat.value }"
+        @click="selectCategory(cat.value)"
+      >
+        {{ cat.label }}
+      </div>
     </div>
     
     <div class="product-list" v-loading="loading">
@@ -24,7 +32,6 @@
       >
         <div class="product-image">
           <img :src="product.images[0] || '/placeholder.png'" :alt="product.name">
-          <span class="activity-tag" v-if="product.isActivity">活动</span>
         </div>
         <div class="product-info">
           <h3>{{ product.name }}</h3>
@@ -33,7 +40,6 @@
             <span class="price">¥{{ product.price }}</span>
             <span class="original-price" v-if="product.originalPrice">¥{{ product.originalPrice }}</span>
           </div>
-          <div class="sales">已售 {{ product.salesCount }} 单</div>
         </div>
       </div>
       
@@ -45,10 +51,6 @@
       <div class="nav-item active" @click="$router.push('/')">
         <el-icon><HomeFilled /></el-icon>
         <span>店铺</span>
-      </div>
-      <div class="nav-item" @click="$router.push('/zone')">
-        <el-icon><Star /></el-icon>
-        <span>专区</span>
       </div>
       <div class="nav-item" @click="$router.push('/hunter')">
         <el-icon><User /></el-icon>
@@ -70,18 +72,43 @@ import axios from 'axios';
 
 const router = useRouter();
 const products = ref([]);
+const allProducts = ref([]);
+const banners = ref([]);
 const loading = ref(false);
-const selectedCategory = ref('');
+const selectedCategory = ref('all');
+
+const categories = [
+  { label: '全部', value: 'all' },
+  { label: '陪玩单', value: '陪玩单' },
+  { label: '保底累积单', value: '保底累积单' },
+  { label: '不出不结单', value: '不出不结单' },
+  { label: '趣味单', value: '趣味单' }
+];
+
+const selectCategory = (cat) => {
+  selectedCategory.value = cat;
+  if (cat === 'all') {
+    products.value = allProducts.value;
+  } else {
+    products.value = allProducts.value.filter(p => p.category === cat);
+  }
+};
+
+const fetchBanners = async () => {
+  try {
+    const res = await axios.get('/api/banners');
+    banners.value = res.data.data;
+  } catch (error) {
+    console.error('获取轮播图失败:', error);
+  }
+};
 
 const fetchProducts = async () => {
   loading.value = true;
   try {
-    const params = {};
-    if (selectedCategory.value) {
-      params.category = selectedCategory.value;
-    }
-    const res = await axios.get('/api/products', { params });
-    products.value = res.data.data;
+    const res = await axios.get('/api/products');
+    allProducts.value = res.data.data;
+    selectCategory(selectedCategory.value);
   } catch (error) {
     console.error('获取商品失败:', error);
   } finally {
@@ -94,6 +121,7 @@ const goToProduct = (id) => {
 };
 
 onMounted(() => {
+  fetchBanners();
   fetchProducts();
 });
 </script>
@@ -121,52 +149,67 @@ onMounted(() => {
   opacity: 0.8;
 }
 
-.category-filter {
-  padding: 0 20px 20px;
+.banner-carousel {
+  width: 66.67%;
+  margin: 0 auto 10px;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.banner-carousel :deep(.el-carousel__container) {
+  height: 180px !important;
+}
+
+.banner-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.category-tabs {
   display: flex;
-  justify-content: center;
+  padding: 8px 12px;
+  gap: 8px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
-.category-filter :deep(.el-radio-group) {
-  background: rgba(255, 255, 255, 0.2);
+.category-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.tab-item {
+  flex-shrink: 0;
+  padding: 6px 14px;
   border-radius: 20px;
-  padding: 4px;
+  font-size: 12px;
+  color: #666;
+  background: rgba(255, 255, 255, 0.8);
+  cursor: pointer;
+  transition: all 0.2s;
 }
 
-.category-filter :deep(.el-radio-button__inner) {
-  background: transparent;
-  border: none;
+.tab-item.active {
   color: white;
-  border-radius: 16px;
-}
-
-.category-filter :deep(.el-radio-button__original-radio:checked + .el-radio-button__inner) {
-  background: white;
-  color: #667eea;
+  background: #667eea;
 }
 
 .product-list {
-  padding: 0 16px;
+  padding: 0 8px;
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
 }
 
 .product-card {
   background: white;
-  border-radius: 12px;
+  border-radius: 4px;
   overflow: hidden;
   cursor: pointer;
-  transition: transform 0.2s;
-}
-
-.product-card:hover {
-  transform: translateY(-2px);
 }
 
 .product-image {
-  position: relative;
-  height: 120px;
+  aspect-ratio: 1 / 1;
   overflow: hidden;
 }
 
@@ -176,61 +219,44 @@ onMounted(() => {
   object-fit: cover;
 }
 
-.activity-tag {
-  position: absolute;
-  top: 8px;
-  left: 8px;
-  background: #ff4757;
-  color: white;
-  padding: 2px 8px;
-  border-radius: 10px;
-  font-size: 12px;
-}
-
 .product-info {
-  padding: 12px;
+  padding: 2px 3px 4px;
 }
 
 .product-info h3 {
-  font-size: 16px;
-  margin-bottom: 6px;
+  font-size: 9px;
   color: #333;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  margin-bottom: 1px;
 }
 
 .product-info .description {
-  font-size: 12px;
+  font-size: 8px;
   color: #999;
-  margin-bottom: 8px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  margin-bottom: 1px;
 }
 
 .price-row {
   display: flex;
   align-items: baseline;
-  gap: 8px;
-  margin-bottom: 4px;
+  gap: 2px;
 }
 
 .price {
-  font-size: 18px;
+  font-size: 10px;
   font-weight: bold;
   color: #ff4757;
 }
 
 .original-price {
-  font-size: 12px;
+  font-size: 8px;
   color: #999;
   text-decoration: line-through;
-}
-
-.sales {
-  font-size: 12px;
-  color: #999;
 }
 
 .bottom-nav {

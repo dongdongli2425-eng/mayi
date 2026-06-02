@@ -14,9 +14,6 @@
       >
         <div class="product-image">
           <img :src="product.images[0] || '/placeholder.png'" :alt="product.name">
-          <div class="discount-tag" v-if="product.originalPrice">
-            {{ Math.round(product.price / product.originalPrice * 10) / 10 }}折
-          </div>
         </div>
         <div class="product-info">
           <h3>{{ product.name }}</h3>
@@ -25,7 +22,6 @@
             <span class="price">¥{{ product.price }}</span>
             <span class="original-price" v-if="product.originalPrice">¥{{ product.originalPrice }}</span>
           </div>
-          <div class="sales">已售 {{ product.salesCount }} 单</div>
         </div>
       </div>
       
@@ -109,27 +105,21 @@ onMounted(() => {
 }
 
 .product-list {
-  padding: 0 16px;
+  padding: 0 12px;
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
 }
 
 .product-card {
   background: white;
-  border-radius: 12px;
+  border-radius: 6px;
   overflow: hidden;
   cursor: pointer;
-  transition: transform 0.2s;
-}
-
-.product-card:hover {
-  transform: translateY(-2px);
 }
 
 .product-image {
-  position: relative;
-  height: 120px;
+  aspect-ratio: 1 / 1;
   overflow: hidden;
 }
 
@@ -139,62 +129,44 @@ onMounted(() => {
   object-fit: cover;
 }
 
-.discount-tag {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  background: #ff4757;
-  color: white;
-  padding: 4px 10px;
-  border-radius: 10px;
-  font-size: 14px;
-  font-weight: bold;
-}
-
 .product-info {
-  padding: 12px;
+  padding: 4px 6px 6px;
 }
 
 .product-info h3 {
-  font-size: 16px;
-  margin-bottom: 6px;
+  font-size: 11px;
   color: #333;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  margin-bottom: 1px;
 }
 
 .product-info .description {
-  font-size: 12px;
+  font-size: 10px;
   color: #999;
-  margin-bottom: 8px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  margin-bottom: 2px;
 }
 
 .price-row {
   display: flex;
   align-items: baseline;
-  gap: 8px;
-  margin-bottom: 4px;
+  gap: 3px;
 }
 
 .price {
-  font-size: 18px;
+  font-size: 13px;
   font-weight: bold;
   color: #ff4757;
 }
 
 .original-price {
-  font-size: 12px;
+  font-size: 10px;
   color: #999;
   text-decoration: line-through;
-}
-
-.sales {
-  font-size: 12px;
-  color: #999;
 }
 
 .bottom-nav {

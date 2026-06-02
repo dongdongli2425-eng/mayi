@@ -1,12 +1,11 @@
 const express = require('express');
 const cors = require('cors');
-const mongoose = require('mongoose');
 const path = require('path');
+const store = require('./data/store');
 require('dotenv').config();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/gaming-companion';
 
 // 中间件
 app.use(cors());
@@ -34,16 +33,20 @@ app.use((err, req, res, next) => {
 });
 
 // 连接数据库并启动服务器
-mongoose.connect(MONGODB_URI)
-  .then(() => {
-    console.log('MongoDB 连接成功');
+async function startServer() {
+  try {
+    store.ensureDataFile();
+    console.log('本地 JSON 数据库初始化成功');
+
     app.listen(PORT, () => {
       console.log(`服务器运行在 http://localhost:${PORT}`);
     });
-  })
-  .catch(err => {
-    console.error('MongoDB 连接失败:', err);
+  } catch (err) {
+    console.error('启动失败:', err);
     process.exit(1);
-  });
+  }
+}
+
+startServer();
 
 module.exports = app;
